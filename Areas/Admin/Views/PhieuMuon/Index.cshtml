@@ -1,0 +1,237 @@
+@* @using aznews.Models;
+@model IList<tblPhieuMuon>
+    
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+        <div class="pagetitle">
+            <h2>Danh sách phiếu mượn</h2>
+
+            <p>
+                <a type="button" class="btn btn-success" asp-area="Admin" asp-controller="PhieuMuon" asp-action="Create">
+                    <i class="bi bi-file-earmark-text me-1"></i>Add a PhieuMuon</a>
+                    <section class="section dashboard">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="car recent-sales overflow-auto">
+                                    <div class="card-body mt-4">
+                                        <table class="table table-borderless datatable">
+                                            <thead>
+                                                <tr>
+                                                    <th class="col-3 text-center">IDPM</th>
+                                                    <th class="col-2 text-center">MaDocGia</th>
+                                                    <th class="col-2 text-center">TenSach</th>
+                                                    <th class="col-2 text-center">NgayMuon</th>
+                                                    <th class="col-1 text-center">NgayTra</th>
+                                                    <th class="col-1 text-center">TrangThai</th>
+                                                    <th class="col-1 text-center">Functions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach(var item in Model) 
+                                                {
+                                                    <tr>
+                                                        <td class="text-center" scope="row">@item.ID_PM</td>
+                                                        <td class="text-left text-primary" scope="row">
+                                                            <a asp-area="Admin" asp-controller="Menu" asp-action="Details" asp-route-id="@item.ID_PM">@item.MaDG</a></td>
+                                                        <td class="text-center" scope="row">@item.IdMCBNavigation?.IdSachNavigation.TenSach</td>
+                                                        <td class="text-center" scope="row">@item.NgayMuon</td>
+                                                        <td class="text-center" scope="row">@item.NgayTra</td>
+                                                        <td class="text-center" scope="row">@item.TrangThai</td>
+                                                        
+                                                        <td class="text-center" scope="row">
+                                                                <a asp-area="Admin" asp-controller="PhieuMuon" asp-action="Edit" asp-route-id="@item.ID_PM" class="btn btn-primary btn-sm" title="Edit the PhieuMuon"><i class="bi bi-pencil"></i></a>
+                                                                <a asp-area="Admin" asp-controller="PhieuMuon" asp-action="DeleteP" asp-route-id="@item.ID_PM" class="btn btn-danger btn-sm" title="Delete the PhieuMuon"><i class="bi bi-trash"></i></a>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+            </p>
+        </div>
+    </main>
+ *@
+ @using aznews.Models
+@model IList<tblPhieuMuon>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Danh sách phiếu mượn</h2>
+
+        <p>
+            <a type="button" class="btn btn-success" asp-area="Admin" asp-controller="PhieuMuon" asp-action="Create">
+                <i class="bi bi-file-earmark-text me-1"></i>Thêm phiếu mượn</a>
+        </p>
+
+        <section class="section dashboard">
+            <div class="row">
+                <div class="col-12">
+
+                    <!-- BẢNG PHIẾU MƯỢN PENDING -->
+                    <h4>Phiếu mượn chờ duyệt (Pending)</h4>
+                    <div class="card recent-sales overflow-auto mb-4">
+                        <div class="card-body mt-4">
+                            <table class="table table-borderless datatable">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">IDPM</th>
+                                        <th class="text-center">Mã độc giả</th>
+                                        <th class="text-center">Tên sách</th>
+                                        <th class="text-center">Ngày mượn</th>
+                                        <th class="text-center">Ngày trả</th>
+                                        <th class="text-center">Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Where(p => p.TrangThai == "Pending").ToList())
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.ID_PM</td>
+                                            <td class="text-center">@item.MaDG</td>
+                                            <td class="text-center">@item.IdMCBNavigation?.IdSachNavigation?.TenSach</td>
+                                            <td class="text-center">@item.NgayMuon?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center">@item.NgayTra?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center">@item.TrangThai</td>
+                                            <td class="text-center">
+                                                <a asp-action="Edit" asp-route-id="@item.ID_PM" class="btn btn-primary btn-sm" title="Sửa"><i class="bi bi-pencil"></i></a>
+                                                <a asp-action="DeleteP" asp-route-id="@item.ID_PM" class="btn btn-danger btn-sm" title="Xoá"><i class="bi bi-trash"></i></a>
+
+                                                <form asp-action="Approve" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@item.ID_PM" />
+                                                    <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Xác nhận duyệt phiếu mượn này?')">
+                                                        <i class="bi bi-check-circle"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- BẢNG PHIẾU MƯỢN ĐÃ DUYỆT -->
+                    <h4>Phiếu mượn đã duyệt (Approved)</h4>
+                    <div class="card recent-sales overflow-auto">
+                        <div class="card-body mt-4">
+                            <table class="table table-borderless datatable">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">IDPM</th>
+                                        <th class="text-center">Mã độc giả</th>
+                                        <th class="text-center">Tên sách</th>
+                                        <th class="text-center">Ngày mượn</th>
+                                        <th class="text-center">Ngày trả</th>
+                                        <th class="text-center">Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Where(p => p.TrangThai == "Approved" && (p.NgayTra >= DateTime.Now)).ToList())
+
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.ID_PM</td>
+                                            <td class="text-center">@item.MaDG</td>
+                                            <td class="text-center">@item.IdMCBNavigation?.IdSachNavigation?.TenSach</td>
+                                            <td class="text-center">@item.NgayMuon?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center">@item.NgayTra?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center">@item.TrangThai</td>
+                                            <td class="text-center">
+                                                <a asp-action="Edit" asp-route-id="@item.ID_PM" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i></a>
+                                                <a asp-action="DeleteP" asp-route-id="@item.ID_PM" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                     <!-- BẢNG PHIẾU MƯỢN QUÁ HẠN -->
+                    <h4>Phiếu mượn quá hạn</h4>
+                    <div class="card recent-sales overflow-auto">
+                        <div class="card-body mt-4">
+                            <table class="table table-borderless datatable">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">IDPM</th>
+                                        <th class="text-center">Mã độc giả</th>
+                                        <th class="text-center">Tên sách</th>
+                                        <th class="text-center">Ngày mượn</th>
+                                        <th class="text-center">Ngày trả</th>
+                                        <th class="text-center">Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Where(p => p.TrangThai == "Approved" && (p.NgayTra < DateTime.Now)).ToList())
+
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.ID_PM</td>
+                                            <td class="text-center">@item.MaDG</td>
+                                            <td class="text-center">@item.IdMCBNavigation?.IdSachNavigation?.TenSach</td>
+                                            <td class="text-center">@item.NgayMuon?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center">@item.NgayTra?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center">@item.TrangThai</td>
+                                            <td class="text-center">
+                                                <a asp-action="Edit" asp-route-id="@item.ID_PM" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i></a>
+                                                <a asp-action="DeleteP" asp-route-id="@item.ID_PM" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+@* @using aznews.Models
+@model IList<tblPhieuMuon>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    var pendingList = Model.Where(p => p.TrangThai == "Pending").ToList();
+    var approvedList = Model.Where(p => p.TrangThai == "Approved" && (p.NgayTra >= DateTime.Now)).ToList();
+    var overdueList = Model.Where(p => p.TrangThai == "Approved" && (p.NgayTra < DateTime.Now)).ToList();
+}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h2>Danh sách phiếu mượn</h2>
+        <a type="button" class="btn btn-success" asp-area="Admin" asp-controller="PhieuMuon" asp-action="Create">
+            <i class="bi bi-file-earmark-text me-1"></i>Thêm phiếu mượn
+        </a>
+    </div>
+
+    <!-- ===== Bảng PENDING ===== -->
+    <h4 class="mt-4">📋 Phiếu mượn chờ duyệt</h4>
+    @Html.Partial("BangPhieuMuon", pendingList)
+
+    <!-- ===== Bảng APPROVED ===== -->
+    <h4 class="mt-5">✅ Phiếu mượn đã duyệt</h4>
+    @Html.Partial("BangPhieuMuon", approvedList)
+
+    <!-- ===== Bảng OVERDUE ===== -->
+    <h4 class="mt-5 text-danger">⏰ Phiếu mượn quá hạn</h4>
+    @Html.Partial("BangPhieuMuon", overdueList)
+</main> *@
+
+
